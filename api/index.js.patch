@@ -1,0 +1,7 @@
+// Add this at the top of api/index.js after the requires:
+const { 
+    checkFFmpeg, downloadTemp, cleanTemp, 
+    extractVocals, changeSpeed, bassBoost, 
+    eightDAudio, nightcore, slowedReverb, 
+    makeRingtone, equalizer 
+} = require('./audio-processor');

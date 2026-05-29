@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 MegaMusic API - Live Playground</title>
+    <style>
+        :root {
+            --bg: #0d0d1a;
+            --card: rgba(255,255,255,0.03);
+            --purple: #7c3aed;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        
+        header {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+        h1 {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #a78bfa, #c084fc, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        .subtitle { color: var(--muted); font-size: 18px; }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 24px;
+            background: rgba(124,58,237,0.05);
+            border: 1px solid rgba(124,58,237,0.1);
+            border-radius: 16px;
+            text-align: center;
+        }
+        .stat-value { font-size: 28px; font-weight: 800; color: #a78bfa; }
+        .stat-label { color: var(--muted); font-size: 13px; margin-top: 4px; }
+        
+        .endpoint-card {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .endpoint-card:hover {
+            border-color: rgba(124,58,237,0.3);
+            box-shadow: 0 8px 32px rgba(124,58,237,0.1);
+        }
+        .method {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(124,58,237,0.2);
+            color: #a78bfa;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+        .endpoint-url {
+            color: var(--text);
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .endpoint-desc {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+        
+        .response-area {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 12px;
+            max-height: 400px;
+            overflow: auto;
+            display: none;
+        }
+        .response-area.show { display: block; }
+        .response-area pre {
+            color: #10b981;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: var(--purple);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn:hover { background: #6d28d9; }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #a78bfa;
+        }
+        
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 MegaMusic API</h1>
+            <p class="subtitle">1,689 artists • 8,398 songs • 31 countries • Live Playground</p>
+        </header>
+        
+        <div class="stats-bar" id="stats"></div>
+        
+        <h2 style="margin-bottom: 16px;"><span class="live-indicator"></span> API Endpoints</h2>
+        
+        <div id="endpoints"></div>
+        
+        <div class="response-area" id="response">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <strong style="color: #a78bfa;">Response</strong>
+                <button class="btn" onclick="document.getElementById('response').classList.remove('show')">Close</button>
+            </div>
+            <pre id="responseBody"></pre>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/api';
+        
+        const endpoints = [
+            { method: 'GET', path: '/health', desc: 'Server health & stats' },
+            { method: 'GET', path: '/homepage', desc: 'Banner, trending, top artists, genres, countries' },
+            { method: 'GET', path: '/countries', desc: 'All 31 countries with artist counts' },
+            { method: 'GET', path: '/country/KE', desc: 'Single country data (KE = Kenya)' },
+            { method: 'GET', path: '/artists', desc: 'All artists (filterable by country, category)' },
+            { method: 'GET', path: '/artists?country=NG&limit=5', desc: 'Filtered: Nigerian artists (limit 5)' },
+            { method: 'GET', path: '/artist/Burna%20Boy', desc: 'Artist details + similar artists' },
+            { method: 'GET', path: '/search?q=wizkid', desc: 'Search local + YouTube + Spotify' },
+            { method: 'GET', path: '/genres', desc: '20 genre categories' },
+            { method: 'GET', path: '/stats', desc: 'Stats by continent' },
+            { method: 'GET', path: '/play?q=burna+boy+last+last', desc: 'Stream URL + lyrics' },
+            { method: 'GET', path: '/lyrics?q=burna+boy+last+last', desc: 'Synced lyrics with timestamps' },
+            { method: 'GET', path: '/download?q=burna+boy+last+last', desc: 'MP3 download URL' },
+            { method: 'GET', path: '/trending', desc: 'Live trending music' },
+        ];
+        
+        async function loadStats() {
+            try {
+                const res = await fetch(API_BASE + '/stats');
+                const data = await res.json();
+                document.getElementById('stats').innerHTML = `
+                    <div><div class="stat-value">${data.totalArtists?.toLocaleString()}</div><div class="stat-label">🎤 Artists</div></div>
+                    <div><div class="stat-value">${data.totalSongs?.toLocaleString()}</div><div class="stat-label">🎵 Songs</div></div>
+                    <div><div class="stat-value">${data.totalCountries}</div><div class="stat-label">🌍 Countries</div></div>
+                    <div><div class="stat-value">20</div><div class="stat-label">🎸 Genres</div></div>
+                `;
+            } catch(e) {}
+        }
+        
+        function renderEndpoints() {
+            const html = endpoints.map((ep, i) => `
+                <div class="endpoint-card" onclick="testEndpoint('${ep.path}')">
+                    <span class="method">${ep.method}</span>
+                    <span class="endpoint-url">${ep.path}</span>
+                    <div class="endpoint-desc">${ep.desc}</div>
+                </div>
+            `).join('');
+            document.getElementById('endpoints').innerHTML = html;
+        }
+        
+        async function testEndpoint(path) {
+            const responseDiv = document.getElementById('response');
+            const responseBody = document.getElementById('responseBody');
+            
+            responseDiv.classList.add('show');
+            responseBody.textContent = '⏳ Loading...';
+            
+            try {
+                const res = await fetch(API_BASE + path);
+                const data = await res.json();
+                responseBody.textContent = JSON.stringify(data, null, 2);
+            } catch(e) {
+                responseBody.textContent = '❌ Error: ' + e.message;
+            }
+            
+            responseDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        loadStats();
+        renderEndpoints();
+    </script>
+</body>
+</html>

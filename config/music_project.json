@@ -1,0 +1,22 @@
+{
+  "project": "Global Music Discovery",
+  "version": "1.0.0",
+  "api": {
+    "base_url": "https://apis.megan.qzz.io",
+    "key": "megan_admin_master"
+  },
+  "targets": {
+    "min_countries": 100,
+    "min_artists_per_country": 100,
+    "min_songs_per_artist": 5
+  },
+  "categories": [
+    "afrobeats", "amapiano", "highlife", "benga", "gospel",
+    "islamic", "bhangra", "k-pop", "reggaeton", "samba",
+    "traditional", "folk", "jazz", "blues", "rnb"
+  ],
+  "continents": [
+    "africa", "asia", "europe", "north_america", 
+    "south_america", "oceania", "middle_east"
+  ]
+}
